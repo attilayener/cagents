@@ -3875,9 +3875,13 @@ impl Cagents {
 
     fn attention_and_notice_controls(&self) -> Element<'_, Message> {
         widget::row::with_children(
-            [self.worktrees_control(), self.attention_control()]
-                .into_iter()
-                .chain(self.notice_control()),
+            [
+                self.worktrees_control(),
+                self.candidates_control(),
+                self.attention_control(),
+            ]
+            .into_iter()
+            .chain(self.notice_control()),
         )
         .spacing(space::XXS)
         .into()
@@ -3903,6 +3907,22 @@ impl Cagents {
             .on_press_maybe((!self.modal_is_open()).then_some(Message::RunCommand(
                 workspace_widget::GlobalShortcut::OpenWorktrees,
             )))
+            .into()
+    }
+
+    /// Opens the work agents filed for review, and says so while it is the
+    /// pane in focus.
+    fn candidates_control(&self) -> Element<'_, Message> {
+        let shown = self.work_ui.shows_candidates()
+            && self
+                .workspace
+                .focused()
+                .and_then(|id| self.card_state(id))
+                .is_some_and(|card| card.kind == CardKind::Work);
+        crate::ui_controls::icon_button(Icon::DraftPullRequest, "Candidates")
+            .id(widget::Id::new("candidates.control"))
+            .selected(shown)
+            .on_press_maybe((!self.modal_is_open()).then_some(Message::OpenCandidates))
             .into()
     }
 
